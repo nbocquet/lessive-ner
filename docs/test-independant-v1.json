@@ -1,0 +1,113 @@
+{
+  "version": "test-independant-v1",
+  "partition": "test-independant",
+  "repertoireLocal": "data/test-independant-v1",
+  "sha256": {
+    "documents.jsonl": "4294b8cff8fd220f64f2f78f3717ed06c3ed14355840355f4186f615c43f550f",
+    "familles-personne.jsonl": "49202ed932b5c1284891b6219dbbea4cf8ab1524d3f2da4889a081e2a46e0cc0",
+    "manifest.json": "6c0a45181cc2b099991b8232bce5a68832bcd457d25f1d31c13f6594a6e37a85",
+    "audit.json": "e8ec9e13bec010118c31e288e254406298fb3fdc7e3574d1b1252ebed4d19069",
+    "prepare.py": "21075068a7270bee83f0167bd81fd88b5e674b0b54371a8990c3e9d568d42372",
+    "audit.py": "d8699c3e76c405da914a5c6508955ac261745c3bfea2be5811d190f2cbab756b",
+    "relectures/aveugle.jsonl": "1eebb71773e58092615430f93a1acc6357e6dc2582c20b3504a951a991a2fb76",
+    "relectures/correspondance.json": "9d14039b86eb400e8e876f8d44ccea91a88d221d930c2ea4405e61d5e820a02b",
+    "relectures/annotations-a.jsonl": "2a23e1da7cf5c5d067562c16600f7eb3ae3f50adf2083dd60e599a7c8d5ad70c",
+    "relectures/annotations-b.jsonl": "afc1093deb20620d344ebdf54e335a9260d5a15667e9bbe0a821a36dda792208"
+  },
+  "temoin": {
+    "lessiveTag": "v0.3.0",
+    "lessiveCommit": "c6e5490947aca6fd0268500e456b4c3ac98f1eef",
+    "model": "Xenova/camembert-ner",
+    "dtype": "q8",
+    "onnxSha256": "43507a27e7e5500b5e197c8c7de803bc94bcc29ce156fcbb19bda18ed322960d"
+  },
+  "scenariosCritiques": {
+    "path": "tests/fixtures/critical-names/cases.jsonl",
+    "sha256": "1a536f2c95e1c66da1d37170f7eae752150aabc4eb1215f889ae8cbd25269f85",
+    "documents": 40
+  },
+  "effectifs": {
+    "documents": {
+      "test-independant": 300
+    },
+    "langues": {
+      "fr": 200,
+      "en": 100
+    },
+    "domaines": {
+      "mail": 39,
+      "hr": 36,
+      "school": 40,
+      "insurance": 36,
+      "admin": 38,
+      "it": 39,
+      "minutes": 37,
+      "signature": 35
+    },
+    "groupes": 164,
+    "sans_personne": {
+      "fr": 40,
+      "en": 20
+    },
+    "sans_entite": {
+      "fr": 33,
+      "en": 17
+    },
+    "mentions": {
+      "fr": {
+        "PERSON": 320,
+        "ORGANIZATION": 23,
+        "LOCATION": 16
+      },
+      "en": {
+        "PERSON": 160,
+        "ORGANIZATION": 13,
+        "LOCATION": 14
+      }
+    },
+    "familles": {
+      "fr": {
+        "traits-union": 40,
+        "prenoms-rares": 40,
+        "nom-prenom": 40,
+        "diacritiques": 40,
+        "particules": 40,
+        "minuscules": 40,
+        "courant": 80
+      },
+      "en": {
+        "diacritiques": 15,
+        "courant": 70,
+        "traits-union": 15,
+        "prenoms-rares": 15,
+        "nom-prenom": 15,
+        "minuscules": 15,
+        "particules": 15
+      }
+    },
+    "separation": {
+      "documents_connus_controles": 489,
+      "doublons_textes_internes": 0,
+      "doublons_textes_externes": 0,
+      "doublons_gabarits_internes": 0,
+      "doublons_gabarits_externes": 0,
+      "identites_ou_organisations_communes": 0,
+      "paires_internes_jaccard_sup_0_8": [],
+      "paires_externes_jaccard_sup_0_8": []
+    }
+  },
+  "doubleAnnotation": {
+    "relecteurs": 2,
+    "typeRelecteurs": "agents séparés, sans annotations initiales",
+    "graineEchantillonnage": 42030,
+    "documents": 30,
+    "fr": 20,
+    "en": 10,
+    "mentionsA": 56,
+    "mentionsB": 56,
+    "mentionsCommunes": 56,
+    "f1ExactAvantArbitrage": 1.0,
+    "documentsEnDesaccord": 0,
+    "corrections": 0
+  }
+}

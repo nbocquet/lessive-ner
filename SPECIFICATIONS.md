@@ -113,7 +113,7 @@ Un référent explicite prime sur la casse. Ne pas imbriquer de lieu dans un nom
 
 Les [arbitrages sur 50 documents fictifs](docs/arbitrages-annotations.md) explicitent ces décisions. Ce lot sert à vérifier le guide et reste hors des partitions d’entraînement, de validation et de test indépendant.
 
-Le [rejeu des noms critiques](docs/noms-critiques.md) documente six familles et deux types de contre-exemples. Il distingue le lot de régression des scénarios indépendants proposés pour l’apprentissage et fixe les effectifs à viser pour mesurer le rappel par famille.
+Le [rejeu des noms critiques](docs/noms-critiques.md) documente six familles et deux types de contre-exemples. Il distingue le lot de régression des scénarios indépendants proposés pour l’apprentissage. Le [gel du test indépendant](docs/test-independant.md) fixe le lot local, ses effectifs par famille et les empreintes à vérifier avant évaluation.
 
 ### Construction et indépendance
 
@@ -167,7 +167,7 @@ Comparer sur les mêmes documents les règles seules, le modèle seul et la comb
 
 **Mesure de protection** — sur le texte original, réunir les intervalles réellement remplacés après résolution des conflits, toutes catégories activées. Pour chaque mention attendue, vérifier que tous ses caractères non blancs sont couverts. Compter séparément les mentions partiellement masquées, entièrement visibles, mal classées et les documents ayant au moins un reste de nom. Si « Anne-Lise Dupont » devient « PERSONNE_001 Dupont », la mention échoue même si elle est détectée par recouvrement. Contrôler aussi les caractères masqués en excès pour éviter qu’un masquage trop large soit récompensé.
 
-### Seuils proposés à figer avant les essais
+### Seuils figés avant les essais
 
 | Contrôle | Critère de passage |
 |---|---|
@@ -178,9 +178,11 @@ Comparer sur les mêmes documents les règles seules, le modèle seul et la comb
 | Conversion | Perte de rappel exact PERSON FR ≤ 1 point de FP32 à q8 sur validation, aucune nouvelle fuite sur les cas critiques gelés |
 | Usage local | Candidat ≤ 125 Mo décimaux au total, latence p95 à chaud ≤ 1,25 fois le témoin sur chaque environnement cible, aucune requête externe |
 
-Les seuils proposés pour le corpus connu reprennent les marges en nombre de mentions par rapport au témoin `v0.3.0`. En français, demander cinq personnes exactes de plus, tolérer deux fausses alertes PERSON supplémentaires et maintenir le nombre d’organisations et de lieux exacts. En anglais, tolérer une personne exacte et deux mentions exactes de moins, ainsi que deux fausses alertes totales supplémentaires. Ces seuils restent à figer au ticket 04.
+Les seuils du corpus connu reprennent les marges en nombre de mentions par rapport au témoin `v0.3.0`. En français, demander cinq personnes exactes de plus, tolérer deux fausses alertes PERSON supplémentaires et maintenir le nombre d’organisations et de lieux exacts. En anglais, tolérer une personne exacte et deux mentions exactes de moins, ainsi que deux fausses alertes totales supplémentaires.
 
-Si le témoin n’a aucun oubli sur un lot, exiger zéro oubli et compléter le lot difficile. Estimer l’incertitude par bootstrap apparié sur les documents ou fils (2 000 tirages, intervalle 95 %). Signaler les petits effectifs. Si le gain est incertain, conserver le candidat en expérimentation locale et étendre la validation indépendante.
+Appliquer les seuils avant arrondi. Pour le gain français, le dénominateur est le nombre de mentions PERSON incomplètement couvertes par le témoin. S’il vaut zéro, exiger zéro mention incomplètement couverte et compléter le lot difficile avant de conclure à un gain. Pour la conversion, une mention entièrement couverte en FP32 sur les 40 cas critiques doit rester couverte en q8. Le [verrou](docs/test-independant-v1.json) conserve l’empreinte de ces cas et celle du test indépendant.
+
+Estimer l’incertitude du gain de couverture par bootstrap apparié sur les groupes de documents dans chaque langue, avec 2 000 tirages et un intervalle à 95 %. Signaler les petits effectifs. Si l’intervalle du gain français inclut zéro, conserver le candidat en expérimentation locale et étendre la validation indépendante.
 
 ## 7. Export, intégration et retour arrière
 
