@@ -113,6 +113,8 @@ Un référent explicite prime sur la casse. Ne pas imbriquer de lieu dans un nom
 
 Les [arbitrages sur 50 documents fictifs](docs/arbitrages-annotations.md) explicitent ces décisions. Ce lot sert à vérifier le guide et reste hors des partitions d’entraînement, de validation et de test indépendant.
 
+Le [rejeu des noms critiques](docs/noms-critiques.md) documente six familles et deux types de contre-exemples. Il distingue le lot de régression des scénarios indépendants proposés pour l’apprentissage et fixe les effectifs à viser pour mesurer le rappel par famille.
+
 ### Construction et indépendance
 
 1. Écrire des scénarios fictifs à champs typés. Calculer les bornes pendant l’insertion. Un LLM peut proposer des gabarits sans données privées. Contrôler les entités implicites oubliées, la diversité et les droits des lexiques.

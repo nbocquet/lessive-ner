@@ -11,6 +11,7 @@ from src.lessive_ner.corpus import validate_document, validate_manifest
 
 
 FIXTURES = Path(__file__).parent / "fixtures" / "annotations"
+CRITICAL_NAMES = FIXTURES.parent / "critical-names"
 
 
 def document(identifier="d-01", text="Ada part."):
@@ -45,6 +46,21 @@ class Utf16Checks(unittest.TestCase):
 
 
 class CorpusChecks(unittest.TestCase):
+    def test_critical_name_regressions(self):
+        self.assertEqual(validate_manifest(CRITICAL_NAMES / "manifest.json"), {"regression": 40})
+        lines = (CRITICAL_NAMES / "cases.jsonl").read_text(encoding="utf-8").splitlines()
+        rows = [json.loads(line) for line in lines]
+        people = Counter(row["family"] for row in rows if any(
+            entity["type"] == "PERSON" for entity in row["entities"]
+        ))
+        self.assertEqual(people, {
+            "diacritiques": 6, "particules": 6, "traits-union": 5,
+            "prenoms-rares": 5, "minuscules": 5, "nom-prenom": 5,
+        })
+        self.assertEqual(Counter(row["family"] for row in rows if row["family"] not in people), {
+            "organisation-prenom": 4, "produit-prenom": 4,
+        })
+
     def test_annotation_guide(self):
         self.assertEqual(validate_manifest(FIXTURES / "manifest.json"), {"guide": 50})
         lines = (FIXTURES / "guide.jsonl").read_text(encoding="utf-8").splitlines()
