@@ -1,0 +1,3 @@
+# Instructions de développement
+
+Lire SPECIFICATIONS.md et README.md. Traiter un ticket à la fois avec tests et bilan. Ne modifier aucun fichier du dépôt Lessive depuis ce projet. Employer uniquement des exemples inventés, sans journaux de texte. Ne jamais pousser de poids, de corpus privé, de secret ni de répertoire runs/. Pas de publication automatique. Les corpus de Lessive sont réservés aux régressions. Garder les cinq sorties IO dans leur ordre d’origine et tester la conversion des indices Unicode vers UTF-16. Lancer python -m unittest discover -s tests -v et python scripts/pilot.py --check-data. Signaler toute étape non exécutée, y compris les validations GPU et navigateur.

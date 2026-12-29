@@ -1,0 +1,250 @@
+{
+  "counts": {
+    "packs|fr|PERSON|exact": {
+      "tp": 74,
+      "fp": 1,
+      "fn": 51
+    },
+    "packs|fr|ALL|exact": {
+      "tp": 74,
+      "fp": 1,
+      "fn": 111
+    },
+    "packs|fr|PERSON|overlap": {
+      "tp": 74,
+      "fp": 1,
+      "fn": 51
+    },
+    "packs|fr|ALL|overlap": {
+      "tp": 74,
+      "fp": 1,
+      "fn": 111
+    },
+    "ner|fr|PERSON|exact": {
+      "tp": 98,
+      "fp": 10,
+      "fn": 27
+    },
+    "ner|fr|ALL|exact": {
+      "tp": 152,
+      "fp": 21,
+      "fn": 33
+    },
+    "ner|fr|PERSON|overlap": {
+      "tp": 105,
+      "fp": 3,
+      "fn": 20
+    },
+    "ner|fr|ALL|overlap": {
+      "tp": 162,
+      "fp": 11,
+      "fn": 23
+    },
+    "combined|fr|PERSON|exact": {
+      "tp": 109,
+      "fp": 1,
+      "fn": 16
+    },
+    "combined|fr|ALL|exact": {
+      "tp": 163,
+      "fp": 12,
+      "fn": 22
+    },
+    "combined|fr|PERSON|overlap": {
+      "tp": 109,
+      "fp": 1,
+      "fn": 16
+    },
+    "combined|fr|ALL|overlap": {
+      "tp": 166,
+      "fp": 9,
+      "fn": 19
+    },
+    "packs|fr|LOCATION|exact": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 36
+    },
+    "packs|fr|LOCATION|overlap": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 36
+    },
+    "ner|fr|LOCATION|exact": {
+      "tp": 34,
+      "fp": 7,
+      "fn": 2
+    },
+    "ner|fr|LOCATION|overlap": {
+      "tp": 35,
+      "fp": 6,
+      "fn": 1
+    },
+    "combined|fr|LOCATION|exact": {
+      "tp": 34,
+      "fp": 7,
+      "fn": 2
+    },
+    "combined|fr|LOCATION|overlap": {
+      "tp": 35,
+      "fp": 6,
+      "fn": 1
+    },
+    "ner|fr|ORGANIZATION|exact": {
+      "tp": 20,
+      "fp": 4,
+      "fn": 4
+    },
+    "ner|fr|ORGANIZATION|overlap": {
+      "tp": 22,
+      "fp": 2,
+      "fn": 2
+    },
+    "combined|fr|ORGANIZATION|exact": {
+      "tp": 20,
+      "fp": 4,
+      "fn": 4
+    },
+    "combined|fr|ORGANIZATION|overlap": {
+      "tp": 22,
+      "fp": 2,
+      "fn": 2
+    },
+    "packs|fr|ORGANIZATION|exact": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 24
+    },
+    "packs|fr|ORGANIZATION|overlap": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 24
+    },
+    "packs|en|PERSON|exact": {
+      "tp": 66,
+      "fp": 3,
+      "fn": 60
+    },
+    "packs|en|ALL|exact": {
+      "tp": 66,
+      "fp": 3,
+      "fn": 116
+    },
+    "packs|en|PERSON|overlap": {
+      "tp": 69,
+      "fp": 0,
+      "fn": 57
+    },
+    "packs|en|ALL|overlap": {
+      "tp": 69,
+      "fp": 0,
+      "fn": 113
+    },
+    "ner|en|PERSON|exact": {
+      "tp": 90,
+      "fp": 12,
+      "fn": 36
+    },
+    "ner|en|ALL|exact": {
+      "tp": 138,
+      "fp": 27,
+      "fn": 44
+    },
+    "ner|en|PERSON|overlap": {
+      "tp": 96,
+      "fp": 6,
+      "fn": 30
+    },
+    "ner|en|ALL|overlap": {
+      "tp": 148,
+      "fp": 17,
+      "fn": 34
+    },
+    "combined|en|PERSON|exact": {
+      "tp": 104,
+      "fp": 3,
+      "fn": 22
+    },
+    "combined|en|ALL|exact": {
+      "tp": 152,
+      "fp": 18,
+      "fn": 30
+    },
+    "combined|en|PERSON|overlap": {
+      "tp": 104,
+      "fp": 3,
+      "fn": 22
+    },
+    "combined|en|ALL|overlap": {
+      "tp": 156,
+      "fp": 14,
+      "fn": 26
+    },
+    "ner|en|LOCATION|exact": {
+      "tp": 31,
+      "fp": 7,
+      "fn": 5
+    },
+    "ner|en|LOCATION|overlap": {
+      "tp": 32,
+      "fp": 6,
+      "fn": 4
+    },
+    "combined|en|LOCATION|exact": {
+      "tp": 31,
+      "fp": 7,
+      "fn": 5
+    },
+    "combined|en|LOCATION|overlap": {
+      "tp": 32,
+      "fp": 6,
+      "fn": 4
+    },
+    "packs|en|LOCATION|exact": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 36
+    },
+    "packs|en|LOCATION|overlap": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 36
+    },
+    "packs|en|ORGANIZATION|exact": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 20
+    },
+    "packs|en|ORGANIZATION|overlap": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 20
+    },
+    "ner|en|ORGANIZATION|exact": {
+      "tp": 17,
+      "fp": 8,
+      "fn": 3
+    },
+    "ner|en|ORGANIZATION|overlap": {
+      "tp": 20,
+      "fp": 5,
+      "fn": 0
+    },
+    "combined|en|ORGANIZATION|exact": {
+      "tp": 17,
+      "fp": 8,
+      "fn": 3
+    },
+    "combined|en|ORGANIZATION|overlap": {
+      "tp": 20,
+      "fp": 5,
+      "fn": 0
+    }
+  },
+  "timings": {
+    "loadMs": 635.6764579999999,
+    "nerMs": 1832.3620379999993,
+    "combinedMs": 1887.6146680000038,
+    "sentences": 313
+  }
+}
