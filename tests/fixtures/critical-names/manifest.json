@@ -1,0 +1,9 @@
+{
+  "batches": [
+    {
+      "path": "cases.jsonl",
+      "partition": "regression",
+      "provenance": "Deux cas fictifs du ticket 13 et 38 sondes fictives rédigées pour le rejeu critique sur Lessive 0.3.0."
+    }
+  ]
+}
