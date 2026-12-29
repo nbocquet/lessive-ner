@@ -40,6 +40,8 @@ en     847e98a2b2f36942d08b489a5fd4f9453cde50b5ed25ae285b8ed7d48b9a63ad
 ONNX   43507a27e7e5500b5e197c8c7de803bc94bcc29ce156fcbb19bda18ed322960d
 ```
 
+**Rejeu du ticket 01.** La même révision de Lessive a traité les 160 cas français et les 153 cas anglais avec Node 26.15.1, Transformers.js 4.3.2 et ONNX Runtime Node 1.30.0 sur CPU. Les trois empreintes ci-dessus concordent. Les 48 triplets VP, FP et FN de `docs/reference.json` sont identiques, pour les packs seuls, le NER seul et leur combinaison, en appariement exact comme en recouvrement. Le rejeu a mesuré environ 6 ms par phrase pour l’analyse complète. Seules les mesures agrégées ont été conservées sous `runs/`.
+
 ## 3. Premier essai sur le Mac
 
 Configuration constatée sur la machine cible — Apple M5, 10 cœurs CPU, 24 Go unifiés, macOS 27.3 arm64, environ 155 Gio disponibles. Python 3.12.16 Homebrew coexiste avec Python système 3.9.6. Utiliser le chemin explicite ci-dessous. Prévoir par prudence 15 Gio pour l’environnement, les poids, deux sauvegardes et les exports. Vérifier la place avant une série d’essais.
@@ -226,7 +228,7 @@ Estimations en jours de travail pour une personne, hors calcul et attente de rel
 
 | Ticket | Dépend de | Travail et condition de clôture | Charge |
 |---|---|---|---:|
-| 01 · Reproduire le témoin | — | Rejouer les 313 cas, conserver les comptes et empreintes. Première exécution fournie. | 0,5 j |
+| 01 · Reproduire le témoin | — | Rejouer les 313 cas, conserver les comptes et empreintes. Rejeu vérifié au § 2. | 0,5 j |
 | 02 · Valider MPS | — | Pilote 10 pas, rechargement hors ligne, environnement verrouillé, durée et pression mémoire relevées. | 0,5–1 j |
 | 03 · Formaliser les annotations | 01 | Validateur, conversion UTF-16 aller-retour, guide arbitré sur 50 documents, tests de bornes. | 1–2 j |
 | 04 · Geler le test indépendant | 03 | 300 documents contrôlés, seuils et scénarios critiques figés, double lecture de 10 %. | 2–4 j |
