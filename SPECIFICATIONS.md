@@ -50,19 +50,20 @@ Depuis le dossier décompressé, exécuter les commandes par bloc. La création 
 /opt/homebrew/bin/python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-mps.lock.txt
 python -m pip check
 python -c 'import torch,platform; print(platform.machine(),torch.__version__,torch.backends.mps.is_available())'
 python -m unittest discover -s tests -v
 python scripts/pilot.py --check-data
 ```
 
-Résultat attendu — arm64, disponibilité MPS vraie, cinq tests réussis, 38 exemples. Si MPS est indisponible, vérifier l’interpréteur et la distribution PyTorch. Pour isoler le problème, essayer deux pas avec `--device cpu --steps 2 --out runs/cpu`. Ce test CPU ne valide pas Metal.
+Sur la machine cible, Python indique arm64 et MPS est disponible. La suite standard vérifie cinq tests et réserve le test d’intégration au checkpoint local. Le contrôle des données vérifie 38 exemples. Si MPS est indisponible, vérifier l’interpréteur et la distribution PyTorch. Un essai avec `--device cpu --steps 2 --out runs/cpu` permet d’isoler le problème.
 
 ```bash
 export HF_HUB_DISABLE_TELEMETRY=1
 export TOKENIZERS_PARALLELISM=false
-python scripts/pilot.py --steps 10 --batch 2 --out runs/mps01
+export HF_HOME="$PWD/runs/hf-cache"
+python scripts/pilot.py --revision ef35fe7767c1dad71f5c853838cdd80d0b3441ed --steps 10 --batch 2 --out runs/mps01
 python -m pip freeze > runs/mps01/environment.txt
 python -c 'import json; d=json.load(open("runs/mps01/pilot.json")); print(d["revision"], d["seconds"], d["loss"])'
 ```
@@ -72,11 +73,15 @@ Le pilote télécharge la source Safetensors, contrôle les classes, annote tous
 ```bash
 REV=$(python -c 'import json; print(json.load(open("runs/mps01/pilot.json"))["revision"])')
 HF_HUB_OFFLINE=1 python scripts/pilot.py --revision "$REV" --out runs/mps02
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 LESSIVE_NER_PILOT_DIR=runs/mps02 \
+  python -m unittest discover -s tests -v
 ```
 
 Ne pas écraser un dossier existant. Si la mémoire devient critique, réduire le lot à 1, fermer les tâches lourdes et suivre la pression mémoire et le swap dans Moniteur d’activité. Ne pas désactiver les protections mémoire MPS. Si une opération n’est pas prise en charge, identifier l’opérateur et comparer au CPU avant de tester un repli explicite. Aucun gain GPU n’est présumé.
 
-**État de vérification** — tests sans dépendances et comparaison de référence exécutés. PyTorch absent de l’interpréteur 3.12 lors de l’inspection. L’installation, le téléchargement, MPS et l’export ne sont pas validés. Les plages de versions proposées seront remplacées par un verrou après un essai réussi sur environnement neuf.
+**Bilan du ticket 02.** Le [verrou MPS](requirements-mps.lock.txt) a été réinstallé dans un venv neuf sur macOS 27.3 arm64 avec Python 3.12.16, PyTorch 2.16.0 et Transformers 4.57.6. `pip check` a réussi. Le premier chargement du tokenizer a révélé une dépendance à `protobuf` pour convertir le modèle SentencePiece. Le test d’intégration recharge désormais le tokenizer source depuis le cache et le checkpoint depuis le dossier local, vérifie les cinq classes dans leur ordre d’origine et contrôle que l’inférence MPS produit des logits finis sur une entrée fictive.
+
+Les deux essais MPS de dix pas, lot de deux et graine 42, ont pris 2,57 s et 1,25 s pour les mises à jour. Toutes les pertes sont finies et l’écart maximal entre répétitions est de 4,17 × 10⁻⁷. Pendant la répétition, quatorze relevés de `memory_pressure -Q` indiquaient 50 à 60 % de mémoire libre selon macOS et aucun swap utilisé. Le test d’intégration a réussi sur les deux checkpoints avec le mode hors ligne activé. Les poids, le cache et les mesures détaillées sont conservés sous `runs/`. L’export q8 et la recette navigateur restent à exécuter au ticket 07.
 
 ## 4. Données et guide d’annotation
 

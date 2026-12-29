@@ -1,4 +1,5 @@
 torch>=2.6,<3
 transformers>=4.50,<5
 sentencepiece>=0.2,<1
+protobuf>=5,<8
 safetensors>=0.5,<1
