@@ -2,7 +2,7 @@
 
 Projet de spécialisation de CamemBERT pour [Lessive](https://github.com/nbocquet/lessive). Cible initiale française, usages romands et français, contrôle de non-régression anglais. Entraînement sur Mac, inférence locale sur navigateur et CLI.
 
-Le pilote MPS de dix pas a été rejoué hors ligne avec un environnement verrouillé. Les poids restent locaux. Le générateur fournit les lots d’apprentissage et de validation. La boucle complète de validation et l’export q8 restent à construire. Les commandes et mesures du pilote figurent dans [le cahier des charges](SPECIFICATIONS.md#3-premier-essai-sur-le-mac).
+Le pilote MPS de dix pas a été rejoué hors ligne avec un environnement verrouillé. Le générateur fournit les lots d’apprentissage et de validation. La [boucle d’entraînement](docs/entrainement.md) sélectionne les checkpoints sur validation et permet une reprise locale. Les poids restent locaux et l’export q8 reste à construire.
 
 Depuis la racine du dépôt décompressé, sans installation de paquets :
 

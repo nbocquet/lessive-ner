@@ -159,6 +159,8 @@ models/nbocquet/lessive-ner/   candidat local, ignoré par Git
 
 Pour 2 000 fenêtres, compter 125 mises à jour par époque et 375 au maximum. Diviser la perte par le nombre réel de micro-lots du groupe, y compris le dernier. Mesurer après 10 mises à jour de chauffe le temps de 50 mises à jour complètes, avec synchronisation MPS. Estimer la durée par temps moyen multiplié par les mises à jour restantes, puis ajouter validation et sauvegardes. Le pilote court n’a pas les mêmes longueurs ni la même accumulation.
 
+Le [profil M5](configs/m5.json) et la [recette d’entraînement et de reprise](docs/entrainement.md) décrivent l’implémentation du ticket 06. La validation de la boucle porte sur le modèle seul et réserve l’évaluation de la protection dans Lessive aux tickets d’intégration.
+
 **Plan d’expériences** — E0 Xenova q8 actuel. E1 modèle source réexporté sans apprentissage pour isoler l’effet de la conversion. E2 fine-tuning complet avec les paramètres ci-dessus. E3 même corpus avec LR 5e-6 si oubli de l’anglais ou instabilité. Si les noms peu fréquents restent faibles, enrichir les scénarios plutôt que répéter les mêmes phrases. Rejouer le meilleur réglage avec trois graines (42, 43, 44), rapporter moyenne et étendue sur validation. Choisir la graine avant le test final. Ne passer à 10 000 exemples que si les erreurs résiduelles le justifient.
 
 À chaque essai conserver les versions du code et du modèle, l’empreinte des données, les paramètres, pertes, temps, consommation mémoire et métriques agrégées. Aucun texte dans les logs. En cas d’interruption, restaurer à la frontière d’une mise à jour et vérifier la cohérence du manifeste. Si les empreintes divergent, créer un nouvel essai.

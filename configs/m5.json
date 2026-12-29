@@ -1,0 +1,21 @@
+{
+  "revision": "ef35fe7767c1dad71f5c853838cdd80d0b3441ed",
+  "device": "mps",
+  "seed": 42,
+  "max_length": 256,
+  "overlap": 48,
+  "batch_size": 2,
+  "accumulation": 8,
+  "learning_rate": 0.00001,
+  "warmup_fraction": 0.06,
+  "weight_decay": 0.01,
+  "max_grad_norm": 1.0,
+  "epochs": 3,
+  "patience": 2,
+  "threshold": 0.5,
+  "gates": {
+    "precision_fr_min": 0.97,
+    "precision_fr_drop": 0.01,
+    "recall_en_drop": 0.02
+  }
+}
