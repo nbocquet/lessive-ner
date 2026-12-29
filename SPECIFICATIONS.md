@@ -97,6 +97,8 @@ Un document par ligne JSONL UTF-8. Les indices du corpus Python comptent les poi
 
 Le validateur rejette les identifiants répétés, catégories inconnues, intervalles vides, espaces de bord, chevauchements, indices hors texte et doublons entre partitions. Exiger une valeur source contrôlée et une provenance par lot. Un texte sans entité porte un tableau vide. Export Lessive en unités UTF-16 avec `len(text[:i].encode("utf-16-le")) // 2` pour chaque borne. Zoé passe de [2,5) à [3,6). Tester aussi CRLF, apostrophes, espaces insécables et accents décomposés. Préserver les caractères d’origine même si le tokenizer normalise.
 
+Le [manifeste](tests/fixtures/annotations/manifest.json) associe chaque lot à un `path` JSONL relatif au manifeste, une `partition` et une `provenance`. Le champ `source` de chaque ligne vaut `synthetic`. Le validateur compare les textes exacts entre partitions et contrôle les identifiants sur l’ensemble des lots déclarés. La commande `python -m src.lessive_ner.corpus <manifest.json>` affiche les effectifs ou la position et la nature d’une erreur, sans inclure le texte d’un document. `Utf16Offsets` convertit les bornes dans les deux sens et rejette un indice UTF-16 qui coupe une paire de substituts.
+
 | Texte fictif | Annotation retenue |
 |---|---|
 | Mme Anne-Lise de Vaux | PERSON sur Anne-Lise de Vaux, titre exclu |
@@ -108,6 +110,8 @@ Le validateur rejette les identifiants répétés, catégories inconnues, interv
 | Le compte de sami a été restauré | PERSON si le contexte désigne une personne, arbitrer si seul le login est attesté |
 
 Un référent explicite prime sur la casse. Ne pas imbriquer de lieu dans un nom d’organisation. Annoter chaque répétition. Traiter les acronymes institutionnels identifiables comme organisations et les simples libellés de champs comme négatifs. Faire relire en double 10 % du lot et tous les désaccords. Calculer le F1 exact entre annotateurs avant arbitrage, réviser les règles si inférieur à 0,95. Ce seuil est une cible de travail.
+
+Les [arbitrages sur 50 documents fictifs](docs/arbitrages-annotations.md) explicitent ces décisions. Ce lot sert à vérifier le guide et reste hors des partitions d’entraînement, de validation et de test indépendant.
 
 ### Construction et indépendance
 

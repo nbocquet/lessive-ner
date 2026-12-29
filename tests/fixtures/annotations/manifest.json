@@ -1,0 +1,9 @@
+{
+  "batches": [
+    {
+      "path": "guide.jsonl",
+      "partition": "guide",
+      "provenance": "50 scénarios rédigés ex nihilo pour arbitrer et tester le guide d’annotation du ticket 03."
+    }
+  ]
+}

@@ -11,6 +11,8 @@ Depuis la racine du dépôt décompressé, sans installation de paquets :
 /opt/homebrew/bin/python3.12 scripts/pilot.py --check-data
 ```
 
+Le [guide d’annotation](docs/arbitrages-annotations.md) s’appuie sur 50 documents fictifs. Pour vérifier ce lot ou un autre manifeste depuis la racine du dépôt, utiliser `python -m src.lessive_ner.corpus tests/fixtures/annotations/manifest.json`.
+
 Le [cahier des charges](SPECIFICATIONS.md) décrit les tickets au § 8. Les entrées du projet sont inventées. Ne jamais joindre de correspondance réelle dans une issue.
 
 ## Licence
