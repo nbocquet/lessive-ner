@@ -1,0 +1,148 @@
+{
+  "version": "corpus-synthetique-v1",
+  "repertoireLocal": "data/corpus-synthetique-v1",
+  "seed": 42005,
+  "partitions": {
+    "train": {
+      "documents": 2000,
+      "langues": {
+        "fr": 1400,
+        "en": 600
+      },
+      "domaines": {
+        "mail": 700,
+        "hr-school": 500,
+        "minutes": 200,
+        "it": 200,
+        "admin-insurance": 400
+      },
+      "negatifs": 400,
+      "famillesScenarios": 60,
+      "groupes": 343,
+      "mentionsParType": {
+        "PERSON": 2140,
+        "LOCATION": 463,
+        "ORGANIZATION": 699
+      },
+      "famillesPersonneParLangue": {
+        "fr": {
+          "courant": 461,
+          "particules": 140,
+          "diacritiques": 282,
+          "composes": 153,
+          "nom-prenom": 150,
+          "prenoms-rares": 155,
+          "minuscules": 149
+        },
+        "en": {
+          "courant": 194,
+          "particules": 72,
+          "prenoms-rares": 60,
+          "diacritiques": 135,
+          "minuscules": 58,
+          "nom-prenom": 63,
+          "composes": 68
+        }
+      },
+      "longueurEnPointsDeCode": {
+        "minimum": 73,
+        "maximum": 243
+      }
+    },
+    "validation": {
+      "documents": 300,
+      "langues": {
+        "fr": 210,
+        "en": 90
+      },
+      "domaines": {
+        "minutes": 30,
+        "admin-insurance": 60,
+        "mail": 105,
+        "it": 30,
+        "hr-school": 75
+      },
+      "negatifs": 60,
+      "famillesScenarios": 58,
+      "groupes": 179,
+      "mentionsParType": {
+        "PERSON": 321,
+        "LOCATION": 60,
+        "ORGANIZATION": 89
+      },
+      "famillesPersonneParLangue": {
+        "fr": {
+          "courant": 65,
+          "diacritiques": 42,
+          "prenoms-rares": 26,
+          "particules": 26,
+          "composes": 22,
+          "minuscules": 21,
+          "nom-prenom": 23
+        },
+        "en": {
+          "courant": 24,
+          "diacritiques": 19,
+          "particules": 10,
+          "composes": 12,
+          "prenoms-rares": 9,
+          "nom-prenom": 12,
+          "minuscules": 10
+        }
+      },
+      "longueurEnPointsDeCode": {
+        "minimum": 70,
+        "maximum": 238
+      }
+    }
+  },
+  "sha256": {
+    "train.jsonl": "0b043b4cc5c08eff3d9a6ac2b875dbdd287688d9315a2e532ebea43aa56ba9b6",
+    "validation.jsonl": "bb9777156d7d406b962fc5f4692ca73641135bf9896da81319c44af29155cd8e",
+    "manifest.json": "e2283fc88dd572031161f0b9018f1bf90bc035802b37c8843683c65fcbd819cc",
+    "diversite.json": "8d435639a9417c147f4f94cfbda2fe42a3e2e6f09b57224ee624f70e86fd51ee",
+    "separation.json": "a53ef9c73cc05b57042233c397565f29ed3ea7ec46a39004ea8074e7523133f0",
+    "alignement-local.json": "899f9ae9551f3f8333a40a742e2adfb8ad974c6163600c8037db0e10a33921ea"
+  },
+  "audit": {
+    "comparaisonsSansRecoupement": [
+      "train/validation",
+      "train/test-independant",
+      "train/cas-critiques",
+      "train/guide",
+      "train/pilote",
+      "train/lessive-v0.3.0",
+      "validation/test-independant",
+      "validation/cas-critiques",
+      "validation/guide",
+      "validation/pilote",
+      "validation/lessive-v0.3.0"
+    ],
+    "doublonsInternes": {
+      "train": {
+        "textes": 0,
+        "gabarits": 0
+      },
+      "validation": {
+        "textes": 0,
+        "gabarits": 0
+      }
+    },
+    "seuilJaccard": 0.8
+  },
+  "alignement": {
+    "revision": "ef35fe7767c1dad71f5c853838cdd80d0b3441ed",
+    "partitions": {
+      "train": {
+        "tokensMax": 89,
+        "erreursAlignement": {},
+        "documentsCRLF": 335
+      },
+      "validation": {
+        "tokensMax": 81,
+        "erreursAlignement": {},
+        "documentsCRLF": 23
+      }
+    }
+  }
+}
