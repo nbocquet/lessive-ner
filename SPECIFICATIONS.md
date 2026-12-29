@@ -19,20 +19,22 @@ Le dépôt Python produit des poids et des mesures. Lessive conserve la segmenta
 
 ## 2. Point de départ mesuré sur le Mac
 
-Exécution du script local `scripts/eval/evaluate.ts` de Lessive, commit `e0306e85e69c8436129baec306cde50c608ebe59`, Node 26.15.1, CPU, poids Xenova q8. 160 phrases françaises et 153 anglaises synthétiques. Le tableau utilise les **bornes exactes et le bon type**, après combinaison des packs et du modèle. Comptes détaillés dans `docs/reference.json`.
+Le témoin actuel est Xenova q8 évalué sur CPU avec Lessive `v0.3.0` (`c6e5490947aca6fd0268500e456b4c3ac98f1eef`), Node 26.15.1, Transformers.js 4.3.2 et ONNX Runtime Node 1.30.0. Le corpus publié compte 184 phrases françaises et 177 anglaises, toutes synthétiques. Le tableau utilise les **bornes exactes et le bon type** après combinaison des packs et du modèle. Les comptes détaillés et les empreintes des corpus publiés figurent dans [le témoin actuel](docs/reference.json).
 
 | Langue et type | Trouvées / attendues | Oublis | Fausses alertes | Précision | Rappel |
 |---|---:|---:|---:|---:|---:|
-| FR personnes | 109 / 125 | 16 | 1 | 99,1 % | 87,2 % |
-| FR organisations | 20 / 24 | 4 | 4 | 83,3 % | 83,3 % |
-| FR lieux | 34 / 36 | 2 | 7 | 82,9 % | 94,4 % |
-| FR total | 163 / 185 | 22 | 12 | 93,1 % | 88,1 % |
-| EN personnes | 104 / 126 | 22 | 3 | 97,2 % | 82,5 % |
-| EN total | 152 / 182 | 30 | 18 | 89,4 % | 83,5 % |
+| FR personnes | 116 / 132 | 16 | 1 | 99,1 % | 87,9 % |
+| FR organisations | 26 / 32 | 6 | 6 | 81,2 % | 81,2 % |
+| FR lieux | 38 / 40 | 2 | 7 | 84,4 % | 95,0 % |
+| FR total | 180 / 204 | 24 | 14 | 92,8 % | 88,2 % |
+| EN personnes | 111 / 133 | 22 | 3 | 97,4 % | 83,5 % |
+| EN total | 165 / 200 | 35 | 20 | 89,2 % | 82,5 % |
 
-Pour les personnes en français, le NER seul retrouve exactement 98 mentions, les règles seules 74. L’effet combiné justifie une sélection sur le moteur complet. Un écart de bornes peut produire simultanément une fausse alerte et un oubli. Ces chiffres ne mesurent donc pas directement les fuites après masquage. Le temps indicatif observé est de 6 ms par phrase pour l’analyse complète, sur ce corpus court et sur CPU. Aucune mesure navigateur ou durée d’entraînement n’en découle.
+Pour les personnes en français, le NER seul retrouve exactement 105 mentions et les règles seules 87. Un écart de bornes peut produire simultanément une fausse alerte et un oubli. La mesure de couverture après masquage est définie au § 6. Sur ce corpus court, l’analyse complète a pris environ 4 ms par phrase sur CPU.
 
-Empreintes SHA-256 pour vérifier la comparabilité des tests :
+**Rejeu sur les 313 cas historiques.** Le ticket 01 a reproduit les 48 triplets VP, FP et FN sur Lessive `e0306e85e69c8436129baec306cde50c608ebe59`. Les [comptes initiaux](docs/reference-initial.json) restent archivés. Le ticket 11 a rejoué ces 313 cas à l’identique sur `v0.3.0`, puis évalué le corpus publié, qui ajoute 24 cas par langue sans changer les lignes historiques. Sur le lot historique, le moteur combiné conserve 109/125 personnes exactes en français et 104/126 en anglais. En français, il retrouve une organisation de plus et produit deux fausses alertes de lieu de moins. Le fichier ONNX a la même empreinte sur les deux mesures.
+
+Empreintes SHA-256 du lot historique et du fichier ONNX commun.
 
 ```text
 fr     b5276f5354b74e7791c1bcfcdc961f073c2e62439577ef6cb76fa3bb088e8d7e
@@ -113,7 +115,7 @@ Un référent explicite prime sur la casse. Ne pas imbriquer de lieu dans un nom
 2. Préparer un premier lot de 2 000 extraits d’apprentissage et 300 de validation, puis un test indépendant de 300 documents rédigés ou vérifiés à la main. Viser 70 % FR et 30 % EN en apprentissage, 200 FR et 100 EN en test. Inclure environ 20 % de négatifs et au moins 300 mentions PERSON françaises au test. Étendre le test si nécessaire.
 3. Répartir l’apprentissage entre courriels et signatures (35 %), RH et école (25 %), administration et assurance (20 %), tickets IT (10 %) et comptes rendus (10 %). Varier langue, orthographe, ordre des noms, abréviations, fautes et longueur. Insérer des couples ambigus comme une salle et un fleuve de même nom.
 4. Affecter d’abord les familles, fils, identités fictives et organisations à une partition unique. Garder les variantes d’un scénario ensemble. Contrôler les doublons après remplacement des valeurs par leurs types, puis les quasi-doublons par similarité des suites de cinq mots. Examiner les paires au-dessus de 0,8 de Jaccard. Geler les manifestes et leurs empreintes.
-5. Conserver les 313 phrases et les exemples de Lessive comme régression externe connue. Ne jamais en dériver des variantes d’apprentissage. Les 38 phrases du pilote restent hors validation et test. Ne consulter le test indépendant qu’après gel du candidat. Si le test sert à orienter une correction, renouveler la partie exposée avant la décision suivante.
+5. Conserver les 361 phrases de Lessive `v0.3.0` et les exemples de Lessive comme régression externe connue. Ne jamais en dériver des variantes d’apprentissage. Les 38 phrases du pilote restent hors validation et test. Ne consulter le test indépendant qu’après gel du candidat. Si le test sert à orienter une correction, renouveler la partie exposée avant la décision suivante.
 
 ## 5. Architecture et protocole d’entraînement
 
@@ -163,14 +165,16 @@ Comparer sur les mêmes documents les règles seules, le modèle seul et la comb
 
 | Contrôle | Critère de passage |
 |---|---|
-| Régression connue FR, combinaison q8 | Au moins 114/125 personnes exactes, au plus 3 fausses alertes PERSON, au moins 20/24 organisations et 34/36 lieux exacts |
-| Régression connue EN | Au moins 103/126 personnes, au moins 150/182 mentions exactes, au plus 20 fausses alertes totales |
+| Régression connue FR, combinaison q8 | Au moins 121/132 personnes exactes, au plus 3 fausses alertes PERSON, au moins 26/32 organisations et 38/40 lieux exacts |
+| Régression connue EN | Au moins 110/133 personnes, au moins 163/200 mentions exactes, au plus 22 fausses alertes totales |
 | Test indépendant FR | Réduire les mentions PERSON incomplètement couvertes d’au moins 20 % relativement au témoin, précision exacte PERSON ≥ 97 % et recul ≤ 1 point |
 | Test indépendant EN | Recul de rappel exact PERSON ≤ 2 points, sans hausse du nombre de documents avec un nom résiduel |
 | Conversion | Perte de rappel exact PERSON FR ≤ 1 point de FP32 à q8 sur validation, aucune nouvelle fuite sur les cas critiques gelés |
 | Usage local | Candidat ≤ 125 Mo décimaux au total, latence p95 à chaud ≤ 1,25 fois le témoin sur chaque environnement cible, aucune requête externe |
 
-Si le témoin n’a aucun oubli sur un lot, exiger zéro oubli et compléter le lot difficile. Estimer l’incertitude par bootstrap apparié sur les documents ou fils (2 000 tirages, intervalle 95 %). Signaler les petits effectifs. Si le gain est incertain, conserver le candidat en expérimentation locale et étendre la validation indépendante. Ces seuils sont des décisions proposées, sans promesse de résultat.
+Les seuils proposés pour le corpus connu reprennent les marges en nombre de mentions par rapport au témoin `v0.3.0`. En français, demander cinq personnes exactes de plus, tolérer deux fausses alertes PERSON supplémentaires et maintenir le nombre d’organisations et de lieux exacts. En anglais, tolérer une personne exacte et deux mentions exactes de moins, ainsi que deux fausses alertes totales supplémentaires. Ces seuils restent à figer au ticket 04.
+
+Si le témoin n’a aucun oubli sur un lot, exiger zéro oubli et compléter le lot difficile. Estimer l’incertitude par bootstrap apparié sur les documents ou fils (2 000 tirages, intervalle 95 %). Signaler les petits effectifs. Si le gain est incertain, conserver le candidat en expérimentation locale et étendre la validation indépendante.
 
 ## 7. Export, intégration et retour arrière
 
@@ -196,17 +200,17 @@ Plafond cumulé 550 Mio. Conserver les fichiers du tokenizer compatible, vérifi
 
 ### Comparaison locale après création du candidat
 
-Depuis la racine de Lessive-NER avec Python du venv et Node 26, le modèle de référence et les dépendances de Lessive déjà installés :
+Depuis la racine de Lessive-NER, utiliser le venv Python, Node 26 et une copie de Lessive au tag `v0.3.0` avec ses dépendances et le modèle de référence installés. Utiliser cette même version et les mêmes corpus pour chaque candidat.
 
 ```bash
 ROOT="$PWD"
-LESSIVE="$HOME/dev/lessive"
+LESSIVE="$ROOT/runs/lessive-v0.3.0"
 mkdir -p "$ROOT/runs/comparison"
 (
   set -e
   cd "$LESSIVE"
-  git rev-parse HEAD
-  shasum -a 256 corpus/ner-fr.jsonl corpus/ner-en.jsonl
+  test "$(git rev-parse HEAD)" = c6e5490947aca6fd0268500e456b4c3ac98f1eef
+  shasum -a 256 corpus/ner-fr.jsonl corpus/ner-en.jsonl models/Xenova/camembert-ner/onnx/model_quantized.onnx
   node scripts/eval/evaluate.ts --models models --model Xenova/camembert-ner --json "$ROOT/runs/comparison/ref.json"
   node scripts/eval/evaluate.ts --models "$ROOT/models" --model nbocquet/lessive-ner --json "$ROOT/runs/comparison/candidate.json"
 ) && python scripts/compare.py runs/comparison/ref.json runs/comparison/candidate.json
@@ -226,7 +230,7 @@ Estimations en jours de travail pour une personne, hors calcul et attente de rel
 
 | Ticket | Dépend de | Travail et condition de clôture | Charge |
 |---|---|---|---:|
-| 01 · Reproduire le témoin | — | Rejouer les 313 cas, conserver les comptes et empreintes. Première exécution fournie. | 0,5 j |
+| 01 · Reproduire le témoin | — | Rejouer les 313 cas, conserver les comptes et empreintes. Rejeu vérifié au § 2. | 0,5 j |
 | 02 · Valider MPS | — | Pilote 10 pas, rechargement hors ligne, environnement verrouillé, durée et pression mémoire relevées. | 0,5–1 j |
 | 03 · Formaliser les annotations | 01 | Validateur, conversion UTF-16 aller-retour, guide arbitré sur 50 documents, tests de bornes. | 1–2 j |
 | 04 · Geler le test indépendant | 03 | 300 documents contrôlés, seuils et scénarios critiques figés, double lecture de 10 %. | 2–4 j |
