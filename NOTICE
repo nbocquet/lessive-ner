@@ -1,0 +1,27 @@
+Lessive-NER
+Copyright 2026 Nicolas Bocquet et les contributeurs de Lessive-NER
+
+Ce projet est distribué sous la licence MIT (voir LICENSE). Elle couvre le code
+et les données inventées du dépôt. Les poids qui en seront issus sont prévus
+sous la même licence.
+
+Modèles d'origine
+-----------------
+Le dépôt ne contient aucun poids. L'entraînement part de :
+
+  Jean-Baptiste/camembert-ner
+    https://huggingface.co/Jean-Baptiste/camembert-ner
+    Révision ef35fe7767c1dad71f5c853838cdd80d0b3441ed, déclarée sous licence MIT.
+    Modèle affiné à partir de CamemBERT.
+
+  CamemBERT (almanach/camembert-base)
+    https://huggingface.co/almanach/camembert-base
+    Déclaré sous licence MIT.
+
+Données d'entraînement du modèle d'origine
+------------------------------------------
+Jean-Baptiste/camembert-ner a été entraîné par son auteur sur WikiNER français,
+un corpus tiré de Wikipédia :
+  https://huggingface.co/datasets/Jean-Baptiste/wikiner_fr
+La fiche de ce corpus n'indique pas de licence (consultée le 29 décembre 2026).
+Lessive-NER ne contient et ne redistribue aucune donnée de WikiNER.

@@ -243,7 +243,7 @@ Ordre conseillé pour la première semaine — 01 et 02 le premier jour, 03 ensu
 
 La CI fournie exécute seulement les tests Python sans dépendances ML, le contrôle du pilote et un essai du comparateur. Ajouter progressivement des tests du schéma, des partitions, des métriques et du bundle miniature. Aucun entraînement sur les pull requests. Exécuter les essais longs sur le Mac avec un identifiant unique. Ne jamais exposer de secrets aux contributions externes.
 
-Avant toute diffusion, contrôler l’origine des poids, les attributions MIT du modèle source, les droits sur les lexiques et la licence du code. Apache-2.0 est une option pour le code par cohérence avec Lessive. Cette proposition ne règle pas la licence des poids. Préparer une fiche couvrant langues, périmètre, données, limites, versions, résultats par groupe, cas de fuite connus et date. Publier manuellement les poids hors du Git source, seulement après décision explicite. Aucun dépôt distant n’est nécessaire pour ces travaux.
+Avant toute diffusion, contrôler l’origine des poids, les attributions MIT du modèle source, les droits sur les lexiques et les réserves sur WikiNER consignées dans [NOTICE](NOTICE). Le code et les données inventées sont sous licence MIT ; les poids sont prévus sous la même licence. Préparer une fiche couvrant langues, périmètre, données, limites, versions, résultats par groupe, cas de fuite connus et date. Publier manuellement les poids hors du Git source, seulement après décision explicite. Aucun dépôt distant n’est nécessaire pour ces travaux.
 
 ### Premier mandat à donner à Codex
 
