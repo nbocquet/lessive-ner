@@ -123,6 +123,8 @@ Le [rejeu des noms critiques](docs/noms-critiques.md) documente six familles et 
 4. Affecter d’abord les familles, fils, identités fictives et organisations à une partition unique. Garder les variantes d’un scénario ensemble. Contrôler les doublons après remplacement des valeurs par leurs types, puis les quasi-doublons par similarité des suites de cinq mots. Examiner les paires au-dessus de 0,8 de Jaccard. Geler les manifestes et leurs empreintes.
 5. Conserver les 361 phrases de Lessive `v0.3.0` et les exemples de Lessive comme régression externe connue. Ne jamais en dériver des variantes d’apprentissage. Les 38 phrases du pilote restent hors validation et test. Ne consulter le test indépendant qu’après gel du candidat. Si le test sert à orienter une correction, renouveler la partie exposée avant la décision suivante.
 
+Les partitions v1 sont produites par le [générateur synthétique](docs/corpus-synthetique.md). Le manifeste local et le rapport versionné identifient les fichiers et leurs empreintes à vérifier avant entraînement.
+
 ## 5. Architecture et protocole d’entraînement
 
 Le squelette contient `scripts/pilot.py`, `scripts/compare.py`, les tests, le workflow et la mesure initiale. Architecture cible à développer par tickets :
