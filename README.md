@@ -13,4 +13,6 @@ Depuis la racine du dépôt décompressé, sans installation de paquets :
 
 Le [cahier des charges](SPECIFICATIONS.md) décrit les tickets au § 8. Les entrées du projet sont inventées. Ne jamais joindre de correspondance réelle dans une issue.
 
-Avant de rendre le dépôt public, choisir la licence du code, ajouter LICENSE et NOTICE, contrôler les droits du modèle et des données. Aucune licence n’est imposée par ce squelette.
+## Licence
+
+Le code et les données inventées du dépôt sont sous [licence MIT](LICENSE), comme CamemBERT et le modèle de départ. Les poids issus du projet sont prévus sous la même licence. Les modèles d’origine et les réserves sur leurs données figurent dans [NOTICE](NOTICE).
