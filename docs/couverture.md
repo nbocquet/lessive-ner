@@ -15,7 +15,7 @@ python -m src.lessive_ner.coverage \
   --out runs/couverture-critique.json
 ```
 
-Remplacer `--corpus ...` par `--known-regression` pour rejouer les 361 cas publiés. Le test indépendant sera passé explicitement à `--corpus` après le gel du candidat au ticket #9. Les textes sources, textes masqués, pseudonymes et détections individuelles ne figurent pas dans le rapport.
+Remplacer `--corpus ...` par `--known-regression` pour rejouer les 361 cas publiés. Pour le test indépendant, passer son chemin à `--corpus` après le gel du candidat. Les textes sources, textes masqués, pseudonymes et détections individuelles ne figurent pas dans le rapport.
 
 ## Définitions
 
@@ -39,4 +39,4 @@ Les 361 cas publiés et les 40 cas critiques ont été rejoués sur Node 26.15.1
 | E1 modèle seul | 21 | 18 | 31 | 27 | 119 |
 | E1 combiné | 16 | 14 | 20 | 17 | 84 |
 
-Sur la régression publiée, le gain absolu E1 combiné par rapport à E0 est de −0,76 point en français avec un intervalle à 95 % de [−2,61 ; 0] points. En anglais, il est de −3,01 points avec un intervalle de [−6,85 ; 0] points. Sur les cas critiques, chaque combinaison couvre 27 des 32 mentions PERSON, avec quatre mentions visibles en français et une mention partielle en anglais. Le test indépendant reste gelé.
+Sur la régression publiée, le gain absolu E1 combiné par rapport à E0 est de −0,76 point en français avec un intervalle à 95 % de [−2,61 ; 0] points. En anglais, il est de −3,01 points avec un intervalle de [−6,85 ; 0] points. Sur les cas critiques, chaque combinaison couvre 27 des 32 mentions PERSON, avec quatre mentions visibles en français et une mention partielle en anglais. Le [bilan E2 / E3](experiences-e2-e3.md) rapporte le passage ultérieur du test indépendant pour E2.

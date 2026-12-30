@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.pilot import TAGS
-from src.lessive_ner.export import LIMITS, inspect_bundle, validate_classes
+from scripts.pilot import BASE, TAGS
+from src.lessive_ner.export import LIMITS, best_checkpoint, inspect_bundle, sha256, validate_classes
 
 
 class ExportChecks(unittest.TestCase):
@@ -47,3 +47,26 @@ class ExportChecks(unittest.TestCase):
                 stream.truncate(LIMITS[file.name] + 1)
             with self.assertRaisesRegex(ValueError, "dépasse"):
                 inspect_bundle(bundle)
+
+    def test_best_checkpoint_requires_matching_revision_and_step(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            slot = "step-000063-fixture"
+            checkpoint = run / ".checkpoints" / slot
+            checkpoint.mkdir(parents=True)
+            weights = checkpoint / "model.safetensors"
+            weights.write_bytes(b"synthetic")
+            contract = {"model": BASE, "labels": TAGS, "profile": {"revision": "a" * 40, "seed": 42}}
+            (run / "run.json").write_text(json.dumps(contract))
+            (run / "metrics.json").write_text(json.dumps({"best_step": 63}))
+            (run / "checkpoints.json").write_text(json.dumps({"best": slot}))
+            path, provenance = best_checkpoint(run, "a" * 40)
+            self.assertEqual(path, checkpoint)
+            self.assertEqual(provenance["seed"], 42)
+            self.assertEqual(provenance["step"], 63)
+            self.assertEqual(provenance["sha256"], sha256(weights))
+            with self.assertRaisesRegex(ValueError, "provenance"):
+                best_checkpoint(run, "b" * 40)
+            (run / "metrics.json").write_text(json.dumps({"best_step": 64}))
+            with self.assertRaisesRegex(ValueError, "checkpoint cohérent"):
+                best_checkpoint(run, "a" * 40)
