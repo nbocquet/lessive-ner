@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .alignment import prepare_windows
-from .export import MODEL_ID, ROOT, make_session, sha256
+from .export import MODEL_ID, ROOT, TRAINED_MODEL_ID, make_session, sha256
 from .metrics import Metrics, decode_mentions
 from .train import batches_of, read_partitions
 
@@ -63,8 +63,10 @@ def verify_quality(directory, manifest):
     import onnxruntime as ort
     from transformers import AutoTokenizer
 
-    bundle = directory / "models" / MODEL_ID
     report = json.loads((directory / "export.json").read_text(encoding="utf-8"))
+    if report["model_id"] not in (MODEL_ID, TRAINED_MODEL_ID):
+        raise ValueError("Identifiant du modèle exporté inconnu")
+    bundle = directory / "models" / report["model_id"]
     models = {"fp32": directory / "fp32/model.onnx", "q8": bundle / "onnx/model_quantized.onnx"}
     for kind, file in models.items():
         if sha256(file) != report[kind]["sha256"]:

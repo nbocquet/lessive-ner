@@ -1,4 +1,4 @@
-"""Exporter le CamemBERT source en ONNX FP32 et en bundle q8 Lessive."""
+"""Exporter un CamemBERT Lessive-NER en ONNX FP32 et q8."""
 
 import argparse
 import hashlib
@@ -12,6 +12,7 @@ from scripts.pilot import BASE, TAGS
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_ID = "nbocquet/lessive-ner-e1"
+TRAINED_MODEL_ID = "nbocquet/lessive-ner"
 OPSET = 18
 FP32_TOLERANCE = 1e-4
 BUDGET = 125_000_000
@@ -114,7 +115,29 @@ def fp32_parity(np, torch, model, tokenizer, session):
     return reports
 
 
-def run_export(out):
+def best_checkpoint(run, revision):
+    contract_path = run / "run.json"
+    contract = json.loads(contract_path.read_text(encoding="utf-8"))
+    index = json.loads((run / "checkpoints.json").read_text(encoding="utf-8"))
+    metrics = json.loads((run / "metrics.json").read_text(encoding="utf-8"))
+    if contract["model"] != BASE or contract["labels"] != TAGS or contract["profile"]["revision"] != revision:
+        raise ValueError("La provenance du checkpoint ne correspond pas au modèle source")
+    name = index["best"]
+    step = metrics["best_step"]
+    if type(step) is not int or step < 1 or not name or Path(name).name != name or not name.startswith(f"step-{step:06d}-"):
+        raise ValueError("Aucun meilleur checkpoint cohérent dans cet essai")
+    checkpoint = run / ".checkpoints" / name
+    if not checkpoint.is_dir() or checkpoint.is_symlink() or not (checkpoint / "model.safetensors").is_file():
+        raise ValueError("Le meilleur checkpoint doit contenir des poids Safetensors locaux")
+    return checkpoint, {
+        "sha256": sha256(checkpoint / "model.safetensors"),
+        "run_sha256": sha256(contract_path),
+        "step": step,
+        "seed": contract["profile"]["seed"],
+    }
+
+
+def run_export(out, *, run=None):
     import numpy as np
     import onnx
     import onnxruntime as ort
@@ -127,6 +150,12 @@ def run_export(out):
     revision = json.loads((ROOT / "configs/m5.json").read_text(encoding="utf-8"))["revision"]
     source_weights = Path(hf_hub_download(BASE, "model.safetensors", revision=revision, local_files_only=True))
     tokenizer = AutoTokenizer.from_pretrained(BASE, revision=revision, use_fast=True, local_files_only=True)
+    checkpoint = None
+    if run is None:
+        model_path, model_id, model_options = BASE, MODEL_ID, {"revision": revision}
+    else:
+        model_path, checkpoint = best_checkpoint(run, revision)
+        model_id, model_options = TRAINED_MODEL_ID, {}
     torch.set_num_threads(4)
 
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -134,21 +163,21 @@ def run_export(out):
         stage = Path(temp) / "export"
         fp32 = stage / "fp32"
         main_export(
-            BASE, fp32, revision=revision, task="token-classification",
+            str(model_path), fp32, task="token-classification",
             opset=OPSET, device="cpu", dtype="fp32", atol=FP32_TOLERANCE,
-            local_files_only=True, trust_remote_code=False,
+            local_files_only=True, trust_remote_code=False, **model_options,
         )
         graph = fp32 / "model.onnx"
         fp32_info = graph_report(onnx, graph)
         validate_classes(json.loads((fp32 / "config.json").read_text(encoding="utf-8")))
         model = AutoModelForTokenClassification.from_pretrained(
-            BASE, revision=revision, use_safetensors=True, local_files_only=True, trust_remote_code=False,
+            model_path, use_safetensors=True, local_files_only=True, trust_remote_code=False, **model_options,
         ).float().eval()
         parity = fp32_parity(np, torch, model, tokenizer, make_session(ort, graph))
         del model
         print("Parité PyTorch / ONNX FP32 vérifiée", flush=True)
 
-        bundle = stage / "models" / MODEL_ID
+        bundle = stage / "models" / model_id
         (bundle / "onnx").mkdir(parents=True)
         for name in LIMITS.keys() - {"onnx/model_quantized.onnx"}:
             shutil.copyfile(fp32 / name, bundle / name)
@@ -167,7 +196,7 @@ def run_export(out):
         make_session(ort, q8)
         report = {
             "source": BASE, "revision": revision, "source_safetensors_sha256": sha256(source_weights),
-            "model_id": MODEL_ID, "fp32": fp32_info, "q8": q8_info, "fp32_parity": parity,
+            "model_id": model_id, "fp32": fp32_info, "q8": q8_info, "fp32_parity": parity,
             "quantization": {"ops": QUANTIZED_OPS, "weights": "QInt8", "per_channel": True},
             "bundle": bundles, "tokenizer_vocab_ids": len(tokenizer.get_vocab()),
             "versions": {
@@ -175,6 +204,10 @@ def run_export(out):
                 for package in ("torch", "transformers", "optimum-onnx", "onnx", "onnxruntime")
             },
         }
+        if checkpoint is not None:
+            if best_checkpoint(run, revision) != (model_path, checkpoint):
+                raise ValueError("Le meilleur checkpoint a changé pendant l’export")
+            report["checkpoint"] = checkpoint
         (stage / "export.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         write_attribution(stage, report)
         stage.rename(out)
@@ -184,10 +217,16 @@ def run_export(out):
 def write_attribution(directory, report):
     shutil.copyfile(ROOT / "NOTICE", directory / "NOTICE")
     shutil.copyfile(ROOT / "LICENSE", directory / "LICENSE")
+    checkpoint = report.get("checkpoint")
+    variant = "Candidat Lessive-NER" if checkpoint else "Témoin E1 de Lessive-NER"
+    training = (
+        f"Entraînement Lessive-NER, graine {checkpoint['seed']}, mise à jour {checkpoint['step']}."
+        if checkpoint else "Export sans entraînement supplémentaire."
+    )
     (directory / "MODELE.md").write_text(
-        "# Témoin E1 de Lessive-NER\n\n"
-        f"Export de {report['source']} à la révision `{report['revision']}`, sans entraînement supplémentaire. "
-        "Usage local pour diagnostiquer la conversion. Les classes exploitées par Lessive couvrent "
+        f"# {variant}\n\n"
+        f"Modèle source {report['source']} à la révision `{report['revision']}`. {training} "
+        "Usage local pour évaluation. Les classes exploitées par Lessive couvrent "
         "les personnes, les organisations et les lieux. Une relecture du résultat reste nécessaire.\n\n"
         f"Importer le dossier `models/{report['model_id']}/`. Le graphe FP32 et le rapport "
         "des empreintes sont à côté du dossier importable. Les attributions figurent dans `NOTICE`.\n",
@@ -198,12 +237,13 @@ def write_attribution(directory, report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="Nouveau dossier, de préférence sous runs/")
+    parser.add_argument("--run", type=Path, help="Essai Lessive-NER dont exporter le meilleur checkpoint")
     args = parser.parse_args()
     if args.out.exists():
         parser.error("Le dossier de sortie existe déjà")
     try:
-        run_export(args.out)
-    except (OSError, ValueError) as error:
+        run_export(args.out, run=args.run)
+    except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"{error}\n")
 
 

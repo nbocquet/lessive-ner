@@ -161,7 +161,7 @@ Pour 2 000 fenêtres, compter 125 mises à jour par époque et 375 au maximum. D
 
 Le [profil M5](configs/m5.json) et la [recette d’entraînement et de reprise](docs/entrainement.md) décrivent l’implémentation du ticket 06. La validation de la boucle porte sur le modèle seul et réserve l’évaluation de la protection dans Lessive aux tickets d’intégration.
 
-**Plan d’expériences** — E0 Xenova q8 actuel. E1 modèle source réexporté sans apprentissage pour isoler l’effet de la conversion. E2 fine-tuning complet avec les paramètres ci-dessus. E3 même corpus avec LR 5e-6 si oubli de l’anglais ou instabilité. Si les noms peu fréquents restent faibles, enrichir les scénarios plutôt que répéter les mêmes phrases. Rejouer le meilleur réglage avec trois graines (42, 43, 44), rapporter moyenne et étendue sur validation. Choisir la graine avant le test final. Ne passer à 10 000 exemples que si les erreurs résiduelles le justifient.
+**Plan d’expériences** — E0 Xenova q8 actuel. E1 modèle source réexporté sans apprentissage pour isoler l’effet de la conversion. E2 fine-tuning complet avec les paramètres ci-dessus. E3 même corpus avec LR 5e-6 si oubli de l’anglais ou instabilité. Si les noms peu fréquents restent faibles, enrichir les scénarios plutôt que répéter les mêmes phrases. Rejouer le meilleur réglage avec trois graines (42, 43, 44), rapporter moyenne et étendue sur validation. Choisir la graine avant le test final. Ne passer à 10 000 exemples que si les erreurs résiduelles le justifient. Le [bilan E2 / E3](docs/experiences-e2-e3.md) consigne les essais et la décision.
 
 À chaque essai conserver les versions du code et du modèle, l’empreinte des données, les paramètres, pertes, temps, consommation mémoire et métriques agrégées. Aucun texte dans les logs. En cas d’interruption, restaurer à la frontière d’une mise à jour et vérifier la cohérence du manifeste. Si les empreintes divergent, créer un nouvel essai.
 
@@ -192,10 +192,10 @@ Estimer l’incertitude du gain de couverture par bootstrap apparié sur les gro
 
 ## 7. Export, intégration et retour arrière
 
-Le [témoin E1](docs/export-e1.md) utilise un environnement d’export séparé, verrouillé dans `requirements-export.lock.txt`. Pour un futur checkpoint Safetensors, l’export CPU utilise la tâche `token-classification`.
+Le [témoin E1](docs/export-e1.md) utilise un environnement d’export séparé, verrouillé dans `requirements-export.lock.txt`. Pour exporter le meilleur checkpoint Safetensors d’un entraînement local, utiliser le même environnement.
 
 ```bash
-optimum-cli export onnx --model runs/e2/best --task token-classification --opset 18 runs/e2/onnx-fp32
+python -m src.lessive_ner.export --run runs/e2 --out runs/export-e2
 ```
 
 Vérifier le graphe avec ONNX, tester des longueurs variables, comparer logits et classes PyTorch/ONNX FP32 sur les mêmes entrées. Viser un écart absolu maximum de 1e-4 en FP32 et inspecter les divergences de classes. Puis quantifier dynamiquement avec ONNX Runtime, tester MatMul et la quantification des embeddings si nécessaire pour la taille. Contrôler les opérateurs sur WASM. Vérifier qu’aucun poids externe n’est requis. Mesurer la qualité après conversion. Si le bundle dépasse le budget ou échoue sous WASM, conserver le modèle précédent.
