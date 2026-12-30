@@ -190,10 +190,10 @@ Estimer l’incertitude du gain de couverture par bootstrap apparié sur les gro
 
 ## 7. Export, intégration et retour arrière
 
-Créer un environnement d’export séparé. Verrouiller après essai les versions compatibles d’Optimum ONNX, ONNX Runtime, Transformers et PyTorch. Commencer par un export CPU du checkpoint Safetensors avec la tâche `token-classification`. Exemple cible après développement du ticket 7 :
+Le [témoin E1](docs/export-e1.md) utilise un environnement d’export séparé, verrouillé dans `requirements-export.lock.txt`. Pour un futur checkpoint Safetensors, l’export CPU utilise la tâche `token-classification`.
 
 ```bash
-optimum-cli export onnx --model runs/e2/best --task token-classification runs/e2/onnx-fp32
+optimum-cli export onnx --model runs/e2/best --task token-classification --opset 18 runs/e2/onnx-fp32
 ```
 
 Vérifier le graphe avec ONNX, tester des longueurs variables, comparer logits et classes PyTorch/ONNX FP32 sur les mêmes entrées. Viser un écart absolu maximum de 1e-4 en FP32 et inspecter les divergences de classes. Puis quantifier dynamiquement avec ONNX Runtime, tester MatMul et la quantification des embeddings si nécessaire pour la taille. Contrôler les opérateurs sur WASM. Vérifier qu’aucun poids externe n’est requis. Mesurer la qualité après conversion. Si le bundle dépasse le budget ou échoue sous WASM, conserver le modèle précédent.

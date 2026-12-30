@@ -25,7 +25,21 @@ function personOutcome(text, entities, detections) {
   return covered === total ? "couvert" : "partiel";
 }
 
-async function replay(lessiveDir, modelsDir, modelId) {
+function coveredAfterAnalysis(text, entities, detections) {
+  const expected = entities.find(({ type }) => type === "PERSON");
+  if (!expected) return null;
+  const codepoints = Array.from(text);
+  let index = codepoints.slice(0, expected.start).join("").length;
+  for (const character of codepoints.slice(expected.start, expected.end)) {
+    if (!/\s/u.test(character) && !detections.some(d => d.start <= index && index + character.length <= d.end)) {
+      return false;
+    }
+    index += character.length;
+  }
+  return true;
+}
+
+async function replay(lessiveDir, modelsDir, modelId, dtype) {
   const loadLessive = path => import(pathToFileURL(join(lessiveDir, path)).href);
   const { PackRegistry, createAnalyzer } = await loadLessive("src/core/index.ts");
   const { TransformersNerEngine } = await loadLessive("src/ner/transformers-engine.ts");
@@ -39,7 +53,7 @@ async function replay(lessiveDir, modelsDir, modelId) {
   })));
   const analyzer = createAnalyzer(rules);
   const engine = new TransformersNerEngine({
-    modelId, localModelPath: modelsDir + sep, device: "cpu", dtype: "q8",
+    modelId, localModelPath: modelsDir + sep, device: "cpu", dtype,
   });
   const cases = (await readFile(casesUrl, "utf8")).trimEnd().split("\n").map(line => JSON.parse(line));
   const results = [];
@@ -58,6 +72,7 @@ async function replay(lessiveDir, modelsDir, modelId) {
         packs: personOutcome(text, entities, packs),
         model: personOutcome(text, entities, model),
         combined: personOutcome(text, entities, combined.detections),
+        coveredAfterAnalysis: coveredAfterAnalysis(text, entities, combined.detections),
       });
     }
   } finally {
@@ -66,11 +81,11 @@ async function replay(lessiveDir, modelsDir, modelId) {
   return results;
 }
 
-const [lessive, models, modelId = "Xenova/camembert-ner"] = process.argv.slice(2);
-if (!lessive || !models) {
-  console.error("Usage : node scripts/replay_critical_names.mjs <lessive> <models> [model-id]");
+const [lessive, models, modelId = "Xenova/camembert-ner", dtype = "q8"] = process.argv.slice(2);
+if (!lessive || !models || !["q8", "fp32"].includes(dtype)) {
+  console.error("Usage : node scripts/replay_critical_names.mjs <lessive> <models> [model-id] [q8|fp32]");
   process.exitCode = 1;
 } else {
-  const cases = await replay(resolve(lessive), resolve(models), modelId);
+  const cases = await replay(resolve(lessive), resolve(models), modelId, dtype);
   console.log(JSON.stringify({ modelId, cases }, null, 2));
 }
