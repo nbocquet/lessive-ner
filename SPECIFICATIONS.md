@@ -171,6 +171,8 @@ Comparer sur les mêmes documents les règles seules, le modèle seul et la comb
 
 **Mesure de protection** — sur le texte original, réunir les intervalles réellement remplacés après résolution des conflits, toutes catégories activées. Pour chaque mention attendue, vérifier que tous ses caractères non blancs sont couverts. Compter séparément les mentions partiellement masquées, entièrement visibles, mal classées et les documents ayant au moins un reste de nom. Si « Anne-Lise Dupont » devient « PERSONNE_001 Dupont », la mention échoue même si elle est détectée par recouvrement. Contrôler aussi les caractères masqués en excès pour éviter qu’un masquage trop large soit récompensé.
 
+Le [harnais de couverture](docs/couverture.md) applique le masquage du moteur Lessive et compare ses intervalles sur un JSONL externe ou sur la régression publiée. Il rapporte la couverture, le surmasquage et le bootstrap apparié sans enregistrer le texte.
+
 ### Seuils figés avant les essais
 
 | Contrôle | Critère de passage |
