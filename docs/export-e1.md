@@ -56,11 +56,20 @@ Les mesures suivantes sont en millisecondes. Chaque case présente la médiane p
 
 | Moteur | Taille UTF-16 | E0 médiane / p95 | E1 médiane / p95 | Ratio p95 E1/E0 |
 |---|---:|---:|---:|---:|
-| Node CPU | 250 | 10,7 / 14,3 | 14,0 / 16,6 | 1,16 |
-| Node CPU | 1 000 | 34,7 / 36,4 | 42,0 / 44,9 | 1,23 |
-| Node CPU | 10 000 | 374,9 / 387,0 | 447,6 / 493,4 | 1,28 |
+| Node CPU, alterné | 250 | 11,7 / 15,6 | 11,5 / 13,7 | 0,88 |
+| Node CPU, alterné | 1 000 | 36,3 / 49,5 | 34,3 / 45,3 | 0,91 |
+| Node CPU, alterné | 10 000 | 352,3 / 375,1 | 352,7 / 381,4 | 1,02 |
 | Chrome WASM | 250 | 178,7 / 180,0 | 188,8 / 191,8 | 1,07 |
 | Chrome WASM | 1 000 | 624,1 / 655,0 | 638,8 / 669,1 | 1,02 |
 | Chrome WASM | 10 000 | 6 769,3 / 6 908,7 | 8 069,6 / 9 768,7 | 1,41 |
+| WebKit WASM | 250 | 222,5 / 229,0 | 193,0 / 223,0 | 0,97 |
+| WebKit WASM | 1 000 | 751,0 / 829,0 | 655,0 / 688,0 | 0,83 |
+| WebKit WASM | 10 000 | 7 334,0 / 9 871,0 | 6 748,0 / 6 883,0 | 0,70 |
 
-Dans Chrome 159.0.8154.113, le premier résultat a pris 665 ms pour E0 et 642 ms pour E1. Le chargement à froid sur Node a pris respectivement 189 et 183 ms. Le p95 à 10 000 unités dépasse le seuil de diffusion de 1,25 sur les mesures Node et Chrome. Une partie de la série Chrome E1 a coïncidé avec les vérifications WebKit. E1 conserve son rôle de témoin technique.
+Le premier résultat à froid a pris 665 ms pour E0 et 642 ms pour E1 dans Chrome 159.0.8154.113, et 674 ms puis 642 ms dans WebKit 27.2. Les deux bundles se rechargent hors ligne dans les deux navigateurs. Le fichier WASM chargé vient de la compilation locale de Lessive. Aucune requête externe de l’application n’a été observée.
+
+Les mesures du tableau pour Node reprennent un rejeu effectué après l’arrêt des navigateurs, avec les mêmes textes et les réglages par défaut de Lessive. Les deux modèles sont chargés en mémoire et l’ordre de passage est alterné à chaque répétition. Les séries Chrome E1 et WebKit E0 se recoupent partiellement dans le temps. Le p95 Chrome relevé sur 10 000 unités dépasse le seuil de diffusion de 1,25 dans ces conditions. La latence navigateur reste à confirmer dans des séries isolées avant diffusion. E1 conserve son rôle de témoin technique.
+
+Les détections ont les mêmes bornes, types et sources que Node sur cinq des six cas dans chaque navigateur et pour chaque témoin. Le même cas diverge dans les deux navigateurs. Dans le relevé détaillé WebKit, E0 présente une détection manquante et une supplémentaire par rapport à Node sur ce cas. E1 présente une détection manquante.
+
+Safari natif reste à vérifier. Son WebDriver refuse la session tant que l’automatisation distante est désactivée. Les vérifications WebKit ont été réalisées dans le moteur fourni par Playwright.
